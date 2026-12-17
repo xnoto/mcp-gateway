@@ -268,7 +268,7 @@ function start(name) {
   }
   const args = [
     "--from",
-    "mcp-proxy==0.12.0",
+    "mcp-proxy==0.15.2",
     "--with",
     "mcp==1.30.0",
     "mcp-proxy",
