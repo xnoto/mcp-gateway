@@ -18,8 +18,9 @@ protocol failures.
 The `github` entry serves `http://127.0.0.1:8767/mcp` through the existing
 `bin/github` launcher. It sources the private `~/.shellenv` and passes
 `GITHUB_MCP_TOKEN` to the official GitHub MCP container as
-`GITHUB_PERSONAL_ACCESS_TOKEN`. The image remains pinned to `v1.9.0`;
-this integration does not upgrade the server or change token permissions.
+`GITHUB_PERSONAL_ACCESS_TOKEN`. The image is pinned to `v2.4.1`.
+The launcher selects the context, issues, pull requests, repos, and users
+toolsets plus `actions_list` and `actions_get`.
 
 OpenCode, Claude Code, and Codex connect to that endpoint using independent
 HTTP sessions; they do not launch their own GitHub process or carry token
