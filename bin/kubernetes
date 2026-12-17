@@ -14,9 +14,12 @@ runtime_root="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/mcp-gateway"
 # resolved by the host's normal AWS authentication flow, not copied here.
 umask 077
 mkdir -p "${runtime_root}"
-derived_config=$(mktemp "${runtime_root}/kubernetes.XXXXXX")
+runtime_dir=$(mktemp -d "${runtime_root}/kubernetes.XXXXXX")
+derived_config="${runtime_dir}/kubeconfig"
+server_config="${runtime_dir}/server.toml"
 cleanup() {
-  rm -f "${derived_config}"
+  rm -f "${derived_config}" "${server_config}"
+  rmdir "${runtime_dir}"
 }
 trap cleanup EXIT HUP INT TERM
 
@@ -27,7 +30,6 @@ KUBECONFIG="${source_config}" kubectl config view \
 
 # The derived file exposes exactly one selected context. Disabling multi-cluster
 # support prevents MCP clients from choosing a different context per tool call.
-npx --yes kubernetes-mcp-server@0.0.66 \
-  --kubeconfig "${derived_config}" \
-  --cluster-provider kubeconfig \
-  --disable-multi-cluster
+printf '%s\n' 'cluster_provider_strategy = "disabled"' > "${server_config}"
+KUBECONFIG="${derived_config}" npx --yes kubernetes-mcp-server@0.2.0 \
+  --config "${server_config}"
