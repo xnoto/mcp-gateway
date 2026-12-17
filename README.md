@@ -173,7 +173,7 @@ Run the static checks and the supervisor tests together:
 make test
 ```
 
-The GitHub transport test additionally needs `mcp-proxy==0.12.0` and
+The GitHub transport test additionally needs `mcp-proxy==0.15.2` and
 `mcp==1.30.0` available to its Python interpreter; CI installs the same
 versions selected by the supervisor. It uses a temporary HOME and an ephemeral
 loopback port, never the installed gateway or production credentials.
