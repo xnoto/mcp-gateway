@@ -33,22 +33,28 @@ set -eu
 test -f "$KUBECONFIG"
 test "$3" = '--config'
 test -f "$4"
+if [ "\${TEST_TERMINATE:-}" = yes ]; then
+  kill -TERM "$PPID"
+  exit 0
+fi
 cat "$4" > ${JSON.stringify(join(calls, "toml"))}
 printf '%s\\n' "$KUBECONFIG" > ${JSON.stringify(join(calls, "derived"))}
 `);
   await mkdir(calls);
 
   try {
-    await execFile(join(repository, "bin", "kubernetes"), ["staging-eks.angler-elver.ts.net"], {
+    const run = (terminate) => execFile(join(repository, "bin", "kubernetes"), ["staging-eks.angler-elver.ts.net"], {
       env: {
         ...process.env,
         PATH: `${bin}:${process.env.PATH}`,
         HOME: directory,
+        TEST_TERMINATE: terminate ? "yes" : "no",
         KUBECONFIG: join(directory, "source.kubeconfig"),
         XDG_RUNTIME_DIR: runtime,
       },
     });
 
+    await run(false);
     const [source, kubectl, npx, derived] = await Promise.all([
       readFile(join(calls, "source"), "utf8"),
       readFile(join(calls, "kubectl"), "utf8"),
@@ -65,6 +71,8 @@ printf '%s\\n' "$KUBECONFIG" > ${JSON.stringify(join(calls, "derived"))}
       join(derived.trim(), "..", "server.toml"),
     ]);
     assert.equal(await readFile(join(calls, "toml"), "utf8"), 'cluster_provider_strategy = "disabled"\n');
+    assert.deepEqual(await readdir(join(runtime, "mcp-gateway")), []);
+    await assert.rejects(run(true), { code: 143, stderr: "" });
     assert.deepEqual(await readdir(join(runtime, "mcp-gateway")), []);
   } finally {
     await rm(directory, { recursive: true, force: true });
