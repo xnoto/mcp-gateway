@@ -4,7 +4,7 @@
       "port": 8765,
       "command": "uvx",
       "args": [
-        "mcp-proxy-for-aws@1.6.4",
+        "mcp-proxy-for-aws@2.0.1",
         "https://aws-mcp.us-east-1.api.aws/mcp",
         "--profile",
         "staging",
@@ -17,7 +17,7 @@
       "port": 8766,
       "command": "uvx",
       "args": [
-        "mcp-proxy-for-aws@1.6.4",
+        "mcp-proxy-for-aws@2.0.1",
         "https://aws-mcp.us-east-1.api.aws/mcp",
         "--profile",
         "prod",
@@ -55,7 +55,7 @@
       "command": "/bin/sh",
       "args": [
         "-c",
-        "exec env CBM_ALLOWED_ROOT=\"$HOME/git\" CBM_CACHE_DIR=\"$HOME/.cache/mcp-gateway/codebase-memory\" npx --yes codebase-memory-mcp@0.10.8 --ui=false"
+        "exec env CBM_ALLOWED_ROOT=\"$HOME/git\" CBM_CACHE_DIR=\"$HOME/.cache/mcp-gateway/codebase-memory\" npx --yes codebase-memory-mcp@0.13.0 --ui=false"
       ]
     },
     "kubernetes-staging-eks": {
