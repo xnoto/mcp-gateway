@@ -29,27 +29,32 @@ printf '%s\\n' 'apiVersion: v1' 'current-context: staging-eks.angler-elver.ts.ne
 `);
   await executable(join(bin, "npx"), `#!/bin/sh
 printf '%s\\n' "$@" > ${JSON.stringify(join(calls, "npx"))}
-config=''
-while [ "$#" -gt 0 ]; do
-  if [ "$1" = '--kubeconfig' ]; then config="$2"; break; fi
-  shift
-done
-test -f "$config"
-printf '%s\\n' "$config" > ${JSON.stringify(join(calls, "derived"))}
+set -eu
+test -f "$KUBECONFIG"
+test "$3" = '--config'
+test -f "$4"
+if [ "\${TEST_TERMINATE:-}" = yes ]; then
+  kill -TERM "$PPID"
+  exit 0
+fi
+cat "$4" > ${JSON.stringify(join(calls, "toml"))}
+printf '%s\\n' "$KUBECONFIG" > ${JSON.stringify(join(calls, "derived"))}
 `);
   await mkdir(calls);
 
   try {
-    await execFile(join(repository, "bin", "kubernetes"), ["staging-eks.angler-elver.ts.net"], {
+    const run = (terminate) => execFile(join(repository, "bin", "kubernetes"), ["staging-eks.angler-elver.ts.net"], {
       env: {
         ...process.env,
         PATH: `${bin}:${process.env.PATH}`,
         HOME: directory,
+        TEST_TERMINATE: terminate ? "yes" : "no",
         KUBECONFIG: join(directory, "source.kubeconfig"),
         XDG_RUNTIME_DIR: runtime,
       },
     });
 
+    await run(false);
     const [source, kubectl, npx, derived] = await Promise.all([
       readFile(join(calls, "source"), "utf8"),
       readFile(join(calls, "kubectl"), "utf8"),
@@ -59,9 +64,15 @@ printf '%s\\n' "$config" > ${JSON.stringify(join(calls, "derived"))}
     assert.equal(source.trim(), join(directory, "source.kubeconfig"));
     assert.match(kubectl, /config\nview\n--minify\n--context\nstaging-eks\.angler-elver\.ts\.net/);
     assert.doesNotMatch(kubectl, /--raw|--flatten/);
-    assert.match(npx, /kubernetes-mcp-server@0\.0\.66/);
-    assert.match(npx, /--cluster-provider\nkubeconfig\n--disable-multi-cluster/);
-    assert.match(derived, new RegExp(`^${runtime}/mcp-gateway/kubernetes\\.`));
+    assert.ok(derived.trim().startsWith(join(runtime, "mcp-gateway", "kubernetes.")));
+    assert.match(derived.trim(), /\/kubernetes\.[^/]+\/kubeconfig$/);
+    assert.deepEqual(npx.trim().split("\n"), [
+      "--yes", "kubernetes-mcp-server@0.2.0", "--config",
+      join(derived.trim(), "..", "server.toml"),
+    ]);
+    assert.equal(await readFile(join(calls, "toml"), "utf8"), 'cluster_provider_strategy = "disabled"\n');
+    assert.deepEqual(await readdir(join(runtime, "mcp-gateway")), []);
+    await assert.rejects(run(true), { code: 143, stderr: "" });
     assert.deepEqual(await readdir(join(runtime, "mcp-gateway")), []);
   } finally {
     await rm(directory, { recursive: true, force: true });

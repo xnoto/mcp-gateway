@@ -40,7 +40,7 @@ downstream=$(node -e "
 
 # Downstream uvx packages from bin scripts
 downstream="${downstream}
-grafana mcp-grafana@1.1.0"
+grafana mcp-grafana@2.7.0"
 
 printf '%s\n' "${downstream}" | while IFS=' ' read -r name pkg; do
   [ -z "${name}" ] && continue
@@ -53,12 +53,12 @@ wait
 # Codebase Memory and Kubernetes use npx through shell commands, so they are
 # not discoverable above.
 if node -e "process.exit(require('${CONFIG}').mcpServers['codebase-memory'] ? 0 : 1)"; then
-  printf '%s\n' "warming codebase-memory: codebase-memory-mcp@0.10.8"
-  npx --yes codebase-memory-mcp@0.10.8 --help >/dev/null 2>&1
+  printf '%s\n' "warming codebase-memory: codebase-memory-mcp@0.13.0"
+  npx --yes codebase-memory-mcp@0.13.0 --help >/dev/null 2>&1
 fi
 if node -e "process.exit(Object.keys(require('${CONFIG}').mcpServers).some((name) => name.startsWith('kubernetes-')) ? 0 : 1)"; then
-  printf '%s\n' "warming Kubernetes MCP: kubernetes-mcp-server@0.0.66"
-  npx --yes kubernetes-mcp-server@0.0.66 --help >/dev/null 2>&1
+  printf '%s\n' "warming Kubernetes MCP: kubernetes-mcp-server@0.2.0"
+  npx --yes kubernetes-mcp-server@0.2.0 --help >/dev/null 2>&1
 fi
 
 printf '%s\n' "mcp-gateway caches warm"
