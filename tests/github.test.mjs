@@ -61,7 +61,7 @@ printf '%s\\n' invoked > "$RECORD_FILE"
 [ "$#" -eq 9 ] || exit 21
 [ "$1" = run ] && [ "$2" = --rm ] && [ "$3" = -i ] || exit 22
 [ "$4" = --env ] && [ "$5" = GITHUB_PERSONAL_ACCESS_TOKEN ] || exit 23
-[ "$6" = ghcr.io/github/github-mcp-server:v1.9.0 ] || exit 24
+[ "$6" = ghcr.io/github/github-mcp-server:v2.4.1 ] || exit 24
 [ "$7" = stdio ] || exit 28
 [ "$8" = --toolsets=context,issues,pull_requests,repos,users ] || exit 29
 [ "$9" = --tools=actions_list,actions_get ] || exit 30
@@ -84,7 +84,7 @@ printf '%s\\n' "$@"
   const { stdout } = await run();
   assert.deepEqual(stdout.trim().split("\n"), [
     "run", "--rm", "-i", "--env", "GITHUB_PERSONAL_ACCESS_TOKEN",
-    "ghcr.io/github/github-mcp-server:v1.9.0",
+    "ghcr.io/github/github-mcp-server:v2.4.1",
     "stdio",
     "--toolsets=context,issues,pull_requests,repos,users",
     "--tools=actions_list,actions_get",
